@@ -155,5 +155,30 @@ class SiteTests(unittest.TestCase):
                 self.assertIn('guides/plomberie-multicouche/', plumber_page)
 
 
+    def test_v5_social_meta_faq_schema_and_feed_links(self):
+        video = site.normalize({
+            'id': '-rfWTS3UIzE',
+            'title': 'Tuto Faire son Installation de Plomberie en Multicouche',
+            'description': "Présentation de la conception du réseau sanitaire et des nourrices.\n#Plomberie",
+            'published': '2025-12-31T06:00:01Z'
+        })
+        page = site.detail_page(video, [video], '/repo/', 'https://example.org/repo/videos/-rfWTS3UIzE/')
+        self.assertIn('<meta property="og:type" content="video.other">', page)
+        self.assertIn('twitter:image', page)
+        self.assertIn('FAQPage', page)
+        self.assertIn('Fil d’Ariane', page)
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(site, 'OUTPUT', Path(tmp) / 'publication'):
+                site.build([video], 'https://example.org/repo/')
+                home = (site.OUTPUT / 'index.html').read_text(encoding='utf-8')
+                catalogue = (site.OUTPUT / 'catalogue' / 'index.html').read_text(encoding='utf-8')
+                feed = (site.OUTPUT / 'feed.xml').read_text(encoding='utf-8')
+                self.assertIn('og:image', home)
+                self.assertIn('chaine-banniere-couleurs.jpg', catalogue)
+                self.assertIn('https://example.org/repo/videos/-rfWTS3UIzE/', feed)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -241,10 +241,13 @@ def logo(base_path: str) -> str:
     avatar = path_url(base_path, 'assets/chaine-logo.jpg')
     return f'''<a class="brand" href="{escape(base_path)}" aria-label="La chaîne du bricolage : accueil"><span class="brand-icon"><img src="{escape(avatar)}" alt="" width="53" height="53"></span><span class="brand-copy"><strong>LA CHAÎNE DU <em>BRICOLAGE</em></strong><small>TUTOS · ASTUCES · OUTILLAGE</small></span></a>'''
 
-def layout(title: str, description: str, content: str, base_path: str, full_url: str = '', image: str = '', schema: str = '', extra_head: str = '') -> str:
+def layout(title: str, description: str, content: str, base_path: str, full_url: str = '', image: str = '', schema: str = '', extra_head: str = '', og_type: str = 'website') -> str:
     canonical = f'<link rel="canonical" href="{escape(full_url)}">' if full_url else ''
     ogurl = f'<meta property="og:url" content="{escape(full_url)}">' if full_url else ''
+    if not image and full_url:
+        image = urllib.parse.urljoin(full_url, base_path + 'assets/chaine-banniere-couleurs.jpg')
     ogimage = f'<meta property="og:image" content="{escape(image)}">' if image else ''
+    twitter_image = f'<meta name="twitter:image" content="{escape(image)}">' if image else ''
     safe_schema = schema.replace('&', r'\u0026').replace('<', r'\u003c').replace('>', r'\u003e')
     schema_tag = f'<script type="application/ld+json">{safe_schema}</script>' if schema else ''
     css = path_url(base_path, 'assets/style.css')
@@ -257,7 +260,7 @@ def layout(title: str, description: str, content: str, base_path: str, full_url:
         if re.fullmatch(r'[0-9a-fA-F]{32}', analytics_token) else ''
     )
     return f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light"><title>{escape(title)}</title><meta name="description" content="{escape(description)}">
-{canonical}<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="La chaîne du bricolage"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}">{ogurl}{ogimage}<meta name="twitter:card" content="summary_large_image">
+{canonical}<meta property="og:type" content="{escape(og_type)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="La chaîne du bricolage"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}">{ogurl}{ogimage}<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{escape(title)}"><meta name="twitter:description" content="{escape(description)}">{twitter_image}
 <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1"><link rel="alternate" type="application/atom+xml" title="Nouvelles vidéos" href="{escape(path_url(base_path, 'feed.xml'))}"><link rel="icon" href="{escape(path_url(base_path, 'assets/chaine-logo.jpg'))}" type="image/jpeg"><link rel="stylesheet" href="{escape(css)}">{schema_tag}{extra_head}</head>
 <body data-base="{escape(base_path)}"><a class="skip" href="#contenu">Aller au contenu</a>
 <header class="site-header"><div class="container nav-shell">{logo(base_path)}
@@ -413,15 +416,20 @@ def detail_page(v: dict, videos: list[dict], base_path: str, site_url: str) -> s
     guide_html = (f'<p class="guide-link"><a href="{escape(path_url(base_path, "guides/plomberie-multicouche/"))}">Guide vidéo : apprendre à organiser sa plomberie en multicouche ↗</a></p>'
                   if v['id'] in {'-rfWTS3UIzE', 'X62wo2YUgIA', 'nGJORtAWj3Y'} and any(x['id'] == '-rfWTS3UIzE' for x in videos) else '')
     desc_html = '<p>' + '</p><p>'.join(escape(block).replace('\n', '<br>') for block in re.split(r'\n\s*\n', description[:8000]) if block.strip()) + '</p>'
-    content = f'''<section class="detail-head"><div class="container"><a class="back-link" href="{escape(path_url(base_path, 'catalogue/'))}">← Retour aux vidéos</a><span class="overline">{escape(v['category'])}{' · FORMAT COURT' if v['short'] else ''}</span><h1>{escape(display_title)}</h1><div class="detail-meta"><span>La chaîne du bricolage</span>{'<span>·</span><span>' + escape(date_fr(iso)) + '</span>' if iso else ''}</div></div></section><section class="detail-body"><div class="container"><div class="player"><iframe src="https://www.youtube-nocookie.com/embed/{escape(v['id'])}?rel=0" title="Regarder : {escape(display_title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="video-layout"><article class="video-text"><span class="overline">À PROPOS DE CETTE VIDÉO</span><h2>Ce que la chaîne présente</h2><p class="seo-summary">{escape(summary)}</p>{points_html}{timeline_html}{full_html}{question_html}{tag_html}{guide_html}{desc_html}{topic_link}<p>Pour les informations les plus récentes, consultez également la description de la vidéo sur YouTube.</p><a class="btn btn-dark" href="{escape(v['url'])}" target="_blank" rel="noopener noreferrer">Ouvrir sur YouTube ↗</a></article><aside class="side-panel"><span class="overline">À RETENIR</span><h3>Le bricolage en toute confiance</h3><p>Respectez les notices des fabricants, protégez-vous et coupez les alimentations lorsque c'est nécessaire. Certains travaux exigent un professionnel qualifié.</p><a href="{escape(path_url(base_path, 'catalogue/'))}">Explorer d’autres tutoriels ↗</a></aside></div></div></section>{'<section class="related-section"><div class="container"><div class="section-heading"><div><span class="overline">CONTINUER À APPRENDRE</span><h2>À découvrir <em>ensuite</em></h2></div></div>' + render_grid(related,base_path) + '</div></section>' if related else ''}'''
+    breadcrumb_html = f'<nav aria-label="Fil d’Ariane"><a href="{escape(base_path)}">Accueil</a> / <a href="{escape(topic_href)}">{escape(v["category"])}</a> / {escape(display_title)}</nav>'
+    content = f'''<section class="detail-head"><div class="container">{breadcrumb_html}<a class="back-link" href="{escape(path_url(base_path, 'catalogue/'))}">← Retour aux vidéos</a><span class="overline">{escape(v['category'])}{' · FORMAT COURT' if v['short'] else ''}</span><h1>{escape(display_title)}</h1><div class="detail-meta"><span>La chaîne du bricolage</span>{'<span>·</span><span>' + escape(date_fr(iso)) + '</span>' if iso else ''}</div></div></section><section class="detail-body"><div class="container"><div class="player"><iframe src="https://www.youtube-nocookie.com/embed/{escape(v['id'])}?rel=0" title="Regarder : {escape(display_title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="video-layout"><article class="video-text"><span class="overline">À PROPOS DE CETTE VIDÉO</span><h2>Ce que la chaîne présente</h2><p class="seo-summary">{escape(summary)}</p>{points_html}{timeline_html}{full_html}{question_html}{tag_html}{guide_html}{desc_html}{topic_link}<p>Pour les informations les plus récentes, consultez également la description de la vidéo sur YouTube.</p><a class="btn btn-dark" href="{escape(v['url'])}" target="_blank" rel="noopener noreferrer">Ouvrir sur YouTube ↗</a></article><aside class="side-panel"><span class="overline">À RETENIR</span><h3>Le bricolage en toute confiance</h3><p>Respectez les notices des fabricants, protégez-vous et coupez les alimentations lorsque c'est nécessaire. Certains travaux exigent un professionnel qualifié.</p><a href="{escape(path_url(base_path, 'catalogue/'))}">Explorer d’autres tutoriels ↗</a></aside></div></div></section>{'<section class="related-section"><div class="container"><div class="section-heading"><div><span class="overline">CONTINUER À APPRENDRE</span><h2>À découvrir <em>ensuite</em></h2></div></div>' + render_grid(related,base_path) + '</div></section>' if related else ''}'''
     breadcrumb_schema = {'@context':'https://schema.org','@type':'BreadcrumbList',
         'itemListElement':[
             {'@type':'ListItem','position':1,'name':'Accueil','item':urllib.parse.urljoin(site_url, base_path)},
             {'@type':'ListItem','position':2,'name':v['category'],'item':urllib.parse.urljoin(site_url, topic_href)},
             {'@type':'ListItem','position':3,'name':display_title,'item':site_url or v['url']}
         ]} if site_url else None
-    structured = [schema, breadcrumb_schema] if breadcrumb_schema else schema
-    return layout(f'{display_title} | La chaîne du bricolage', shorten(summary, 155), content, base_path, site_url, image=v['thumbnail'], schema=json.dumps(structured, ensure_ascii=False))
+    faq_schema = {'@context':'https://schema.org','@type':'FAQPage',
+        'mainEntity':[{'@type':'Question','name':question,
+                       'acceptedAnswer':{'@type':'Answer','text':answer}}
+                      for question, answer in questions]} if questions else None
+    structured = [item for item in (schema, breadcrumb_schema, faq_schema) if item]
+    return layout(f'{display_title} | La chaîne du bricolage', shorten(summary, 155), content, base_path, site_url, image=v['thumbnail'], schema=json.dumps(structured, ensure_ascii=False), og_type='video.other')
 
 
 def multicouche_guide_page(videos: list[dict], base_path: str, site_url: str) -> str:
@@ -560,7 +568,14 @@ def build(videos: list[dict], site_url: str) -> None:
         )
         (OUTPUT / 'sitemap.xml').write_text(sitemap, encoding='utf-8')
     (OUTPUT / 'robots.txt').write_text('User-agent: *\nAllow: /\n' + (f'Sitemap: {absolute("sitemap.xml")}\n' if site_url else ''), encoding='utf-8')
-    entries = ''.join('<entry><title>' + escape(v['title']) + '</title><id>' + escape(v['url']) + '</id><link href="' + escape(v['url']) + '"/><updated>' + escape(v['published'] or '2026-01-01T00:00:00Z') + '</updated><summary>' + escape(shorten(v['description'], 600)) + '</summary></entry>' for v in videos[:50])
+    def feed_entry(v):
+        page_url = absolute('videos/' + v['id'] + '/') if site_url else v['url']
+        return ('<entry><title>' + escape(v['title']) + '</title><id>' + escape(v['url']) + '</id>'
+                '<link href="' + escape(page_url) + '"/>'
+                '<link rel="alternate" type="text/html" href="' + escape(v['url']) + '"/>'
+                '<updated>' + escape(v['published'] or '2026-01-01T00:00:00Z') + '</updated>'
+                '<summary>' + escape(shorten(v['description'], 600)) + '</summary></entry>')
+    entries = ''.join(feed_entry(v) for v in videos[:50])
     feed = '<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>La chaîne du bricolage — nouvelles vidéos</title><id>' + escape(CHANNEL_URL) + '</id><updated>' + dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace('+00:00','Z') + '</updated>' + entries + '</feed>'
     (OUTPUT / 'feed.xml').write_text(feed, encoding='utf-8')
     print(f'Site généré : {len(videos)} vidéos, base : {base_path}, destination : {OUTPUT}')

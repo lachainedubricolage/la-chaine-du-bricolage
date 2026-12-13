@@ -98,3 +98,11 @@ L'intégration gratuite est préparée mais inactive sans jeton Cloudflare. Pour
 - Les hashtags ne garantissent pas la visibilité. La bonne indexation dépend des moteurs et la pertinence des résultats dépend de leurs systèmes de classement ; aucun assistant IA n'est obligé de recommander ces vidéos.
 
 Pour enrichir de nouveaux tutoriels avec des questions précises, examiner la vidéo ou une transcription vérifiée, puis compléter `SEARCH_QUESTIONS` dans `scripts/seo_content.py`.
+
+## V5 — métadonnées sociales et questions-réponses structurées (décembre 2026)
+
+- Pages vidéo : type Open Graph `video.other`, balises Twitter Card complètes (titre, description, image) et fil d'Ariane visible (Accueil / sujet / vidéo).
+- Toutes les pages ont une image de partage Open Graph : la miniature pour les vidéos, la bannière de la chaîne par défaut (catalogue, à propos, sujets, guide).
+- Les questions-réponses éditoriales déjà vérifiées (`SEARCH_QUESTIONS`) sont aussi publiées en données structurées FAQPage, sans ajout de contenu.
+- Le flux Atom renvoie désormais vers la page du site de chaque vidéo, le lien YouTube restant en lien alternatif.
+- Les adresses des pages vidéo (`/videos/<identifiant YouTube>/`) sont inchangées dans cette version : un passage à des adresses avec mots-clés (avec redirections depuis les anciennes adresses) reste une décision séparée du propriétaire.
