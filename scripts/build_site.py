@@ -229,7 +229,15 @@ def redirect_page(target_path: str, absolute_target: str, title: str) -> str:
     canonical vers la nouvelle adresse, noindex et rafraîchissement immédiat.
     """
     canonical = f'<link rel="canonical" href="{escape(absolute_target)}">' if absolute_target else ''
-    return f'''<!doctype html><html lang="fr"><head><meta charset="utf-8">
+    # Même suivi Cloudflare que les autres pages : le workflow vérifie sa
+    # présence dans chaque index.html généré, redirections comprises.
+    analytics_token = os.environ.get('CF_WEB_ANALYTICS_TOKEN', '').strip()
+    analytics_tag = (
+        '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+        + "data-cf-beacon='{" + '"token":"' + analytics_token + '"}' + "'></script>"
+        if re.fullmatch(r'[0-9a-fA-F]{32}', analytics_token) else ''
+    )
+    return f'''<!doctype html><html lang="fr"><head><meta charset="utf-8">{analytics_tag}
 <title>{escape(title)} | La chaîne du bricolage</title>
 <meta name="robots" content="noindex, follow">{canonical}
 <meta http-equiv="refresh" content="0; url={escape(target_path)}">
