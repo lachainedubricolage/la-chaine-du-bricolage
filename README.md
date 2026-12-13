@@ -124,3 +124,26 @@ jaune, rénovation vert, tests & outillage violet, conseils rose) appliquée aux
 tuiles sujets, badges des cartes, bordures et ombres au survol, en-têtes de
 pages sujets et vidéo. Attribut `data-cat` ajouté aux cartes, tuiles et en-têtes
 pour porter ce code couleur (générateur et recherche du catalogue).
+
+## V7 — adresses avec mots-clés et maillage chauffage (décembre 2026)
+
+- Les pages vidéo vivent désormais sous `/videos/<mots-clés-du-titre>/`
+  (ex. `/videos/radiateur-qui-chauffe-mal-3-verifications-a-faire/`) au lieu de
+  `/videos/<identifiant YouTube>/`. Chaque ancienne adresse sert une page de
+  redirection immédiate (canonical + `noindex, follow` + rafraîchissement),
+  GitHub Pages ne permettant pas de vraie redirection 301.
+- L'adresse est figée dès la première publication dans `data/slugs.json`
+  (commité par le robot) : un titre YouTube modifié ensuite ne change plus
+  l'URL. Les collisions reçoivent un suffixe `-2`, `-3`…
+- Sitemap (et sitemap vidéo), flux Atom, liens internes, recherche du
+  catalogue et notifications IndexNow utilisent les nouvelles adresses ;
+  IndexNow signale aussi les anciennes pour faire constater les redirections.
+- Fiches enrichies purge / pression de chaudière / boudin de porte dès leur
+  synchronisation : réponse directe, étapes numérotées, FAQ et données
+  structurées HowTo, à partir des textes éditoriaux vérifiés. Diagnostic
+  purge : froid en haut / chaud en bas = air piégé ; chaud en haut / froid
+  en bas = embouage.
+- Maillage « ne plus avoir froid » entre radiateur qui chauffe mal, embouage,
+  purge, pression et boudin, plus une section guides chauffage sur l'accueil.
+- Après fusion : resoumettre `sitemap.xml` dans Google Search Console et
+  Bing Webmaster Tools pour accélérer la prise en compte des nouvelles URL.
