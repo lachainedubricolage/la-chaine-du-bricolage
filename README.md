@@ -106,3 +106,21 @@ Pour enrichir de nouveaux tutoriels avec des questions précises, examiner la vi
 - Les questions-réponses éditoriales déjà vérifiées (`SEARCH_QUESTIONS`) sont aussi publiées en données structurées FAQPage, sans ajout de contenu.
 - Le flux Atom renvoie désormais vers la page du site de chaque vidéo, le lien YouTube restant en lien alternatif.
 - Les adresses des pages vidéo (`/videos/<identifiant YouTube>/`) sont inchangées dans cette version : un passage à des adresses avec mots-clés (avec redirections depuis les anciennes adresses) reste une décision séparée du propriétaire.
+
+## V6 — refonte design (décembre 2026)
+
+- Nouvelle identité visuelle plus sérieuse et premium, aux couleurs de la chaîne (bleu nuit, bleu atelier, orange) : en-tête et pied de page bleu nuit, héros d'accueil en panneau dégradé avec la dernière vidéo mise en avant, tuiles de sujets, cartes vidéo avec ombres, badge de catégorie sur la miniature et effet de survol.
+- Pages catalogue, sujets et vidéo : bandeau de titre bleu nuit, lecteur vidéo mis en valeur, article plus lisible (résumé encadré, points, chapitres et questions-réponses en cartes), panneau latéral fixe sur ordinateur.
+- Liens YouTube, Instagram et Facebook dans le pied de page, également déclarés dans les données structurées `sameAs` de l'accueil.
+- Aucun contenu, aucune adresse, aucun titre ni aucune métadonnée SEO n'est modifié : seule la présentation change, plus le badge de catégorie et les liens sociaux. CSS seul, sans dépendance externe ; responsive mobile, contrastes et focus visibles, animations désactivées si `prefers-reduced-motion`.
+
+### V6.1 — couleurs « miniatures » (décembre 2026)
+
+Retour de Luigi sur la V6 : trop bleu/orange, trop fade. La structure V6 est
+conservée, mais la palette devient vive et saturée, inspirée des miniatures
+YouTube de la chaîne : dégradés bleu électrique → orange → rouge sur l'accueil,
+une couleur forte par sujet (chauffage rouge-orange, plomberie cyan, électricité
+jaune, rénovation vert, tests & outillage violet, conseils rose) appliquée aux
+tuiles sujets, badges des cartes, bordures et ombres au survol, en-têtes de
+pages sujets et vidéo. Attribut `data-cat` ajouté aux cartes, tuiles et en-têtes
+pour porter ce code couleur (générateur et recherche du catalogue).

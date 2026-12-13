@@ -179,6 +179,18 @@ class SiteTests(unittest.TestCase):
                 self.assertIn('chaine-banniere-couleurs.jpg', catalogue)
                 self.assertIn('https://example.org/repo/videos/-rfWTS3UIzE/', feed)
 
+    def test_v6_design_badges_social_links_and_theme(self):
+        home = site.homepage([self.a, self.b], '/repo/', 'https://example.org/repo/')
+        self.assertIn('<span class="card-badge" data-cat="chauffage">Chauffage</span>', home)
+        self.assertIn('class="video-card" data-cat="chauffage"', home)
+        self.assertIn('class="theme-card" data-cat="chauffage"', home)
+        self.assertIn('class="social-links"', home)
+        self.assertIn('https://www.instagram.com/lachainedubricolage/', home)
+        self.assertIn('https://www.facebook.com/profile.php?id=61595827054961', home)
+        self.assertIn('<meta name="theme-color" content="#0b3d91">', home)
+        self.assertIn('"sameAs": ["https://www.youtube.com/@Lachainedubricolage", '
+                      '"https://www.instagram.com/lachainedubricolage/"', home)
+
 
 if __name__ == '__main__':
     unittest.main()
