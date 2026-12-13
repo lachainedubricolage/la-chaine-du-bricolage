@@ -244,7 +244,7 @@ def assign_slugs(videos: list[dict], registry: dict | None = None) -> dict[str, 
 ENRICHED_CONTENT = (
     {
         'key': 'purge',
-        'match': ('purge', 'radiateur'),
+        'match': ('froid en haut', 'purge'),
         'slug': 'radiateur-froid-en-haut-purge',
         'meta': "Radiateur froid en haut et chaud en bas ? C'est de l'air piégé. Voici comment purger un radiateur en 2 minutes avec une clé de purge, étape par étape.",
         'answer': "Si ton radiateur est froid en haut et chaud en bas, de l'air est piégé dans sa partie haute et empêche l'eau chaude de monter. La solution est de le purger : 2 minutes, une clé de purge et un chiffon suffisent.",
@@ -319,7 +319,7 @@ def enriched_content(video: dict) -> dict | None:
 CLUSTER_KEYS = {
     'chauffe-mal': ('radiateur', 'chauffe mal'),
     'embouage': ('embouage',),
-    'purge': ('purge', 'radiateur'),
+    'purge': ('froid en haut', 'purge'),
     'pression': ('pression', 'chaudiere'),
     'boudin': ('boudin',),
 }
