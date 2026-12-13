@@ -152,3 +152,5 @@ pour porter ce code couleur (générateur et recherche du catalogue).
   purge, pression et boudin, plus une section guides chauffage sur l'accueil.
 - Après fusion : resoumettre `sitemap.xml` dans Google Search Console et
   Bing Webmaster Tools pour accélérer la prise en compte des nouvelles URL.
+
+<!-- Relance de la régénération du site le 13 décembre 2026 au soir, après l'échec de la publication SEO V7. -->
