@@ -29,6 +29,8 @@ OUTPUT = ROOT / 'site'
 ARCHIVE = ROOT / 'data' / 'catalogue.json'
 CHANNEL_ID = 'UCyatFL7-rszo54ExBQ7lhRg'
 CHANNEL_URL = 'https://www.youtube.com/@Lachainedubricolage'
+INSTAGRAM_URL = 'https://www.instagram.com/lachainedubricolage/'
+FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61595827054961'
 FEED_URL = f'https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}'
 CHANNEL_NAME = 'La chaîne du bricolage'
 CONTACT_EMAIL = 'Contact.lachainedubricolage@gmail.com'
@@ -231,7 +233,7 @@ def card(v: dict, base_path: str) -> str:
     return f'''<article class="video-card">
 <a href="{escape(href)}" class="thumb-link" aria-label="Voir {escape(public_title)}">
 <img src="{escape(v['thumbnail'])}" alt="Miniature : {escape(public_title)}" loading="lazy" width="480" height="270">
-<span class="thumb-play" aria-hidden="true">▶</span>{'<span class="duration">' + duration + '</span>' if duration else ''}
+<span class="card-badge">{escape(v['category'])}{' · Short' if v['short'] else ''}</span><span class="thumb-play" aria-hidden="true">▶</span>{'<span class="duration">' + duration + '</span>' if duration else ''}
 </a><div class="card-content"><h3><a href="{escape(href)}">{escape(public_title)}</a></h3>
 <span class="eyebrow">La chaîne du bricolage · {escape(v['category'])}{' · Short' if v['short'] else ''}</span>
 <p>{escape(shorten(summary, 88))}</p>
@@ -259,7 +261,7 @@ def layout(title: str, description: str, content: str, base_path: str, full_url:
         + "data-cf-beacon='{" + '"token":"' + analytics_token + '"}' + "'></script>"
         if re.fullmatch(r'[0-9a-fA-F]{32}', analytics_token) else ''
     )
-    return f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light"><title>{escape(title)}</title><meta name="description" content="{escape(description)}">
+    return f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#081f38"><meta name="color-scheme" content="light"><title>{escape(title)}</title><meta name="description" content="{escape(description)}">
 {canonical}<meta property="og:type" content="{escape(og_type)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="La chaîne du bricolage"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}">{ogurl}{ogimage}<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{escape(title)}"><meta name="twitter:description" content="{escape(description)}">{twitter_image}
 <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1"><link rel="alternate" type="application/atom+xml" title="Nouvelles vidéos" href="{escape(path_url(base_path, 'feed.xml'))}"><link rel="icon" href="{escape(path_url(base_path, 'assets/chaine-logo.jpg'))}" type="image/jpeg"><link rel="stylesheet" href="{escape(css)}">{schema_tag}{extra_head}</head>
 <body data-base="{escape(base_path)}"><a class="skip" href="#contenu">Aller au contenu</a>
@@ -272,6 +274,7 @@ def layout(title: str, description: str, content: str, base_path: str, full_url:
 <main id="contenu">{content}</main>
 <footer class="footer"><div class="container footer-main"><div>{logo(base_path)}<p>La chaîne d’un bricoleur pour les bricoleurs. Des vidéos pratiques pour apprendre, progresser et réussir ses travaux.</p></div>
 <div><span class="footer-label">EXPLORER</span><a href="{escape(search_url)}">Vidéos & tutoriels</a><a href="{escape(path_url(base_path, 'a-propos/'))}">À propos de la chaîne</a><a href="{escape(path_url(base_path, 'catalogue/?format=court'))}">Shorts</a><a href="{CHANNEL_URL}" target="_blank" rel="noopener noreferrer">Chaîne YouTube</a><a href="{escape(path_url(base_path, 'feed.xml'))}">Flux des publications</a></div>
+<div><span class="footer-label">SUIVRE LA CHAÎNE</span><div class="social-links"><a href="{CHANNEL_URL}" target="_blank" rel="noopener noreferrer">YouTube</a><a href="{INSTAGRAM_URL}" target="_blank" rel="noopener noreferrer">Instagram</a><a href="{FACEBOOK_URL}" target="_blank" rel="noopener noreferrer">Facebook</a></div></div>
 <div><span class="footer-label">NOUS CONTACTER</span><a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a><p>Les démonstrations ne remplacent pas les consignes de sécurité, les notices fabricants ni l’intervention d’un professionnel lorsque nécessaire.</p></div></div>
 <div class="container footer-bottom"><span>© {dt.datetime.now().year} La chaîne du bricolage</span><span>Site indépendant, vidéos diffusées via YouTube</span></div></footer>
 <script src="{escape(script)}" defer></script>{analytics_tag}</body></html>'''
@@ -306,7 +309,7 @@ def homepage(videos: list[dict], base_path: str, site_url: str) -> str:
          'description':'Site officiel de La chaîne du bricolage : tutoriels vidéo gratuits et tests d’outillage.',
          'publisher':{'@id':root+'#publisher'}},
         {'@type':'Organization','@id':root+'#publisher','name':CHANNEL_NAME,
-         'url':root,'sameAs':[CHANNEL_URL],
+         'url':root,'sameAs':[CHANNEL_URL,INSTAGRAM_URL,FACEBOOK_URL],
          'logo':(site_url.rstrip('/')+'/assets/chaine-logo.jpg' if site_url else CHANNEL_URL)},
         {'@type':'WebPage','@id':root+'#webpage','url':root,
          'name':'La chaîne du bricolage – Site officiel',
