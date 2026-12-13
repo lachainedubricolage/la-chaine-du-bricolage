@@ -563,9 +563,10 @@ def build(videos: list[dict], site_url: str, slug_registry_path: Path | None = N
         if verification.is_file():
             shutil.copy2(verification, OUTPUT / filename)
     base_path = '/' + urllib.parse.urlparse(site_url).path.strip('/') + '/' if site_url and urllib.parse.urlparse(site_url).path.strip('/') else '/'
-    # Adresses avec mots-clés, figées dans data/slugs.json dès la première
-    # publication (registre commité par le robot) : un titre modifié ensuite
-    # ne change plus l'URL de la page.
+    # Adresses avec mots-clés, figées dans data/slugs.json : un titre
+    # modifié ensuite ne change plus l'URL de la page. Le générateur met le
+    # registre à jour dans le dépôt de travail ; pour le commiter
+    # automatiquement, le workflow doit ajouter data/slugs.json à son git add.
     registry = {}
     if slug_registry_path is not None and slug_registry_path.is_file():
         try:
