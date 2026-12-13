@@ -132,9 +132,14 @@ pour porter ce code couleur (générateur et recherche du catalogue).
   `/videos/<identifiant YouTube>/`. Chaque ancienne adresse sert une page de
   redirection immédiate (canonical + `noindex, follow` + rafraîchissement),
   GitHub Pages ne permettant pas de vraie redirection 301.
-- L'adresse est figée dès la première publication dans `data/slugs.json`
-  (commité par le robot) : un titre YouTube modifié ensuite ne change plus
-  l'URL. Les collisions reçoivent un suffixe `-2`, `-3`…
+- L'adresse est figée dans `data/slugs.json` (les 67 vidéos actuelles y sont
+  déjà) : un titre YouTube modifié ensuite ne change plus l'URL. Les
+  collisions reçoivent un suffixe `-2`, `-3`… Pour figer aussi les futures
+  vidéos automatiquement, ajouter `data/slugs.json` à la ligne `git add`
+  du workflow `.github/workflows/site-auto.yml` (modification à faire par le
+  propriétaire : l'intégration Muse n'a pas le droit d'écrire les workflows).
+  En attendant, leur adresse est recalculée de façon déterministe depuis le
+  titre à chaque génération.
 - Sitemap (et sitemap vidéo), flux Atom, liens internes, recherche du
   catalogue et notifications IndexNow utilisent les nouvelles adresses ;
   IndexNow signale aussi les anciennes pour faire constater les redirections.
