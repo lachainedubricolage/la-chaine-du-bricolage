@@ -47,8 +47,11 @@ class SiteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(site, 'OUTPUT', Path(tmp) / 'public'):
                 site.build([self.a], 'https://example.org/repo/')
-                page = (site.OUTPUT / 'videos' / self.a['id'] / 'index.html').read_text(encoding='utf-8')
+                page = (site.OUTPUT / 'videos' / 'purger-un-radiateur' / 'index.html').read_text(encoding='utf-8')
                 self.assertIn('<iframe ', page)
+                legacy = (site.OUTPUT / 'videos' / self.a['id'] / 'index.html').read_text(encoding='utf-8')
+                self.assertIn('noindex, follow', legacy)
+                self.assertIn('/repo/videos/purger-un-radiateur/', legacy)
                 root = ET.fromstring((site.OUTPUT / 'sitemap.xml').read_text(encoding='utf-8'))
                 ns = {'s':'http://www.sitemaps.org/schemas/sitemap/0.9', 'v':'http://www.google.com/schemas/sitemap-video/1.1'}
                 self.assertEqual(len(root.findall('s:url', ns)), 4 + len(site.TOPICS))
@@ -62,7 +65,7 @@ class SiteTests(unittest.TestCase):
                 site.build([self.a], 'https://example.org/repo/')
                 home = (site.OUTPUT / 'index.html').read_text(encoding='utf-8')
                 about = (site.OUTPUT / 'a-propos' / 'index.html').read_text(encoding='utf-8')
-                video = (site.OUTPUT / 'videos' / self.a['id'] / 'index.html').read_text(encoding='utf-8')
+                video = (site.OUTPUT / 'videos' / 'purger-un-radiateur' / 'index.html').read_text(encoding='utf-8')
                 sitemap = (site.OUTPUT / 'sitemap.xml').read_text(encoding='utf-8')
                 self.assertIn('La chaîne du bricolage | Tutoriels et tests', home)
                 self.assertIn('https://schema.org', home)
@@ -106,6 +109,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(current), 2)
         self.assertEqual(module.changed_urls('https://example.org/site/',example,current,current), [])
         urls = module.changed_urls('https://example.org/site/',example,{},current)
+        self.assertIn('https://example.org/site/videos/purger-un-radiateur/', urls)
         self.assertIn('https://example.org/site/videos/abcdefghijk/', urls)
         self.assertIn('https://example.org/site/sujets/chauffage/', urls)
         self.assertIn('https://example.org/site/', urls)
@@ -177,7 +181,7 @@ class SiteTests(unittest.TestCase):
                 feed = (site.OUTPUT / 'feed.xml').read_text(encoding='utf-8')
                 self.assertIn('og:image', home)
                 self.assertIn('chaine-banniere-couleurs.jpg', catalogue)
-                self.assertIn('https://example.org/repo/videos/-rfWTS3UIzE/', feed)
+                self.assertIn('https://example.org/repo/videos/tuto-faire-son-installation-de-plomberie-en-multicouche/', feed)
 
     def test_v6_design_badges_social_links_and_theme(self):
         home = site.homepage([self.a, self.b], '/repo/', 'https://example.org/repo/')
@@ -190,6 +194,63 @@ class SiteTests(unittest.TestCase):
         self.assertIn('<meta name="theme-color" content="#0b3d91">', home)
         self.assertIn('"sameAs": ["https://www.youtube.com/@Lachainedubricolage", '
                       '"https://www.instagram.com/lachainedubricolage/"', home)
+
+
+    def test_v7_keyword_slugs_collisions_and_registry(self):
+        self.assertEqual(site.assign_slugs([self.a])[self.a['id']], 'purger-un-radiateur')
+        twin = dict(self.b, title='Purger un radiateur', published='2026-11-10T09:00:00Z')
+        slugs = site.assign_slugs([twin, self.a])
+        self.assertEqual(slugs[self.a['id']], 'purger-un-radiateur')
+        self.assertEqual(slugs[twin['id']], 'purger-un-radiateur-2')
+        # Registre : adresse figée même si le titre YouTube change ensuite.
+        renamed = dict(self.a, title='Titre complètement différent')
+        frozen = site.assign_slugs([renamed], {self.a['id']: 'purger-un-radiateur'})
+        self.assertEqual(frozen[self.a['id']], 'purger-un-radiateur')
+        # Un slug ne peut pas masquer l'identifiant d'une autre vidéo.
+        clash = dict(self.b, title=self.a['id'])
+        self.assertNotEqual(site.assign_slugs([self.a, clash])[clash['id']], self.a['id'])
+
+    def test_v7_enriched_purge_page_and_cluster_links(self):
+        purge = site.normalize({
+            'id': 'purge123456',
+            'title': 'Radiateur froid en haut, chaud en bas ? Purge-le en 2 minutes !',
+            'description': 'Purger un radiateur simplement.',
+            'published': '2026-12-12T09:00:00Z'})
+        embouage = site.normalize({
+            'id': 'embouage123',
+            'title': "Radiateur chaud en haut et froid en bas ? Attention à l'embouage !",
+            'description': 'Boues dans le radiateur.',
+            'published': '2026-12-09T09:00:00Z'})
+        slugs = site.assign_slugs([purge, embouage])
+        self.assertEqual(slugs[purge['id']], 'radiateur-froid-en-haut-purge')
+        page = site.detail_page(purge, [purge, embouage], '/repo/',
+                                'https://example.org/repo/videos/radiateur-froid-en-haut-purge/', slugs)
+        self.assertIn('Réponse directe', page)
+        self.assertIn('froid en haut et chaud en bas', page)
+        self.assertIn('Étapes du tutoriel', page)
+        self.assertIn('HowTo', page)
+        self.assertIn('FAQPage', page)
+        self.assertIn('radiateur-chaud-en-haut-et-froid-en-bas-attention-a-l-embouage/', page)
+        self.assertIn('air piégé', page)
+
+    def test_v7_build_redirects_sitemap_and_registry_file(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            registry = Path(tmp) / 'slugs.json'
+            with mock.patch.object(site, 'OUTPUT', Path(tmp) / 'public'):
+                site.build([self.a], 'https://example.org/repo/', slug_registry_path=registry)
+                self.assertTrue((site.OUTPUT / 'videos' / 'purger-un-radiateur' / 'index.html').exists())
+                legacy = (site.OUTPUT / 'videos' / self.a['id'] / 'index.html').read_text(encoding='utf-8')
+                self.assertIn('rel="canonical" href="https://example.org/repo/videos/purger-un-radiateur/"', legacy)
+                self.assertIn('http-equiv="refresh"', legacy)
+                sitemap = (site.OUTPUT / 'sitemap.xml').read_text(encoding='utf-8')
+                self.assertIn('/repo/videos/purger-un-radiateur/', sitemap)
+                self.assertNotIn('/repo/videos/abcdefghijk/', sitemap)
+                data = json.loads((site.OUTPUT / 'data' / 'videos.json').read_text(encoding='utf-8'))
+                self.assertEqual(data[0]['slug'], 'purger-un-radiateur')
+                saved = json.loads(registry.read_text(encoding='utf-8'))
+                self.assertEqual(saved[self.a['id']], 'purger-un-radiateur')
 
 
 if __name__ == '__main__':

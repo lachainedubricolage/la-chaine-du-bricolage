@@ -170,4 +170,178 @@ SEARCH_QUESTIONS = {
 
 def search_questions(video: dict) -> list[tuple[str, str]]:
     """Questions documentées seulement pour les vidéos contrôlées."""
-    return list(SEARCH_QUESTIONS.get(video.get('id', ''), ()))
+    questions = list(SEARCH_QUESTIONS.get(video.get('id', ''), ()))
+    enriched = enriched_content(video)
+    if enriched:
+        known = {q for q, _ in questions}
+        questions += [(q, a) for q, a in enriched['faq'] if q not in known]
+    return questions
+
+
+# V7 — adresses avec mots-clés, contenus enrichis et maillage chauffage.
+# Aucun conseil technique nouveau : les textes ci-dessous reprennent les
+# fiches éditoriales préparées et vérifiées pour la purge, la pression de
+# chaudière et le boudin de porte. Diagnostic purge : froid en haut / chaud
+# en bas = air piégé ; chaud en haut / froid en bas = embouage.
+
+def _plain(text: str) -> str:
+    text = unicodedata.normalize('NFKD', str(text or ''))
+    return ''.join(c for c in text if not unicodedata.combining(c)).lower()
+
+
+def slugify_title(title: str) -> str:
+    """Adresse lisible dérivée du titre public : sans accents ni hashtags."""
+    text = re.sub(r'(?<!\w)#[\w-]+', '', str(title or ''))
+    text = _plain(text).replace('&', ' et ')
+    slug = '-'.join(re.findall(r'[a-z0-9]+', text))
+    if len(slug) > 72:
+        slug = slug[:72].rsplit('-', 1)[0]
+    return slug.strip('-') or 'video-bricolage'
+
+
+def video_slug(video: dict) -> str:
+    enriched = enriched_content(video)
+    if enriched and enriched.get('slug'):
+        return enriched['slug']
+    return slugify_title(seo_title(video))
+
+
+def assign_slugs(videos: list[dict], registry: dict | None = None) -> dict[str, str]:
+    """Attribue une adresse stable à chaque vidéo.
+
+    Le registre (data/slugs.json, commité par le robot de publication) fige
+    l'adresse dès la première publication : un titre YouTube modifié ensuite
+    ne change plus l'URL. Les nouvelles vidéos reçoivent un slug dérivé de
+    leur titre, dans l'ordre de publication, avec suffixe -2, -3… en cas de
+    collision. Un slug ne peut pas être égal à l'identifiant YouTube d'une
+    autre vidéo (il entrerait en conflit avec sa page de redirection).
+    """
+    registry = registry or {}
+    ids = {v.get('id') for v in videos}
+    assigned: dict[str, str] = {}
+    used: set[str] = set()
+    for video in videos:
+        slug = str(registry.get(video.get('id'), '')).strip()
+        if (re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug)
+                and slug not in used and slug not in ids):
+            assigned[video['id']] = slug
+            used.add(slug)
+    pending = [v for v in videos if v.get('id') not in assigned]
+    pending.sort(key=lambda v: (v.get('published') or '', v.get('id') or ''))
+    for video in pending:
+        base = video_slug(video)
+        slug, suffix = base, 2
+        while slug in used or slug in ids:
+            slug = f'{base}-{suffix}'
+            suffix += 1
+        assigned[video['id']] = slug
+        used.add(slug)
+    return assigned
+
+
+# Contenus enrichis : activés par mots-clés du titre, dès que la vidéo est
+# synchronisée depuis YouTube. Textes repris des fiches éditoriales vérifiées.
+ENRICHED_CONTENT = (
+    {
+        'key': 'purge',
+        'match': ('purge', 'radiateur'),
+        'slug': 'radiateur-froid-en-haut-purge',
+        'meta': "Radiateur froid en haut et chaud en bas ? C'est de l'air piégé. Voici comment purger un radiateur en 2 minutes avec une clé de purge, étape par étape.",
+        'answer': "Si ton radiateur est froid en haut et chaud en bas, de l'air est piégé dans sa partie haute et empêche l'eau chaude de monter. La solution est de le purger : 2 minutes, une clé de purge et un chiffon suffisent.",
+        'steps': (
+            "Baisser ou couper le chauffage.",
+            "Placer la clé de purge sur le purgeur, en haut du radiateur, avec un chiffon dessous.",
+            "Ouvrir doucement : l'air sort d'abord, puis l'eau coule en filet — refermer à ce moment-là.",
+            "Vérifier la pression de la chaudière, remettre en route et contrôler que le haut du radiateur chauffe.",
+        ),
+        'faq': (
+            ("Et si c'est le bas du radiateur qui reste froid ?",
+             "Ce n'est pas de l'air mais des boues accumulées dans le fond : c'est l'embouage. Voir la vidéo « Radiateur chaud en haut et froid en bas ? Attention à l'embouage ! »"),
+            ("La pression a baissé après la purge, c'est normal ?",
+             "Oui, un peu d'eau est sortie. Remets la pression entre 1 et 1,5 bar à froid — voir la vidéo pression de chaudière."),
+        ),
+        'links': ('embouage', 'pression'),
+    },
+    {
+        'key': 'pression',
+        'match': ('pression', 'chaudiere'),
+        'slug': 'pression-chaudiere-trop-basse',
+        'meta': "Chaudière sous 1 bar ? Voici comment remettre la pression entre 1 et 1,5 bar en 2 minutes avec le robinet de remplissage, avant d'appeler un chauffagiste.",
+        'answer': "À froid, la pression d'une chaudière doit être entre 1 et 1,5 bar. En dessous de 1 bar, elle peut se mettre en sécurité et ne plus chauffer. Le robinet de remplissage, sous la chaudière, permet de remettre la pression soi-même en 2 minutes.",
+        'steps': (
+            "Regarder le manomètre : si l'aiguille est sous 1 bar à froid, la pression est trop basse.",
+            "Repérer le robinet de remplissage sous la chaudière.",
+            "Ouvrir doucement en regardant l'aiguille monter.",
+            "S'arrêter entre 1 et 1,5 bar, bien refermer le robinet, la chaudière peut repartir.",
+        ),
+        'faq': (
+            ("Quelle pression ne faut-il pas dépasser ?",
+             "Ne pas dépasser 2 bar à froid."),
+            ("La pression retombe vite après le remplissage ?",
+             "Si elle redescend rapidement, il y a probablement une fuite ou un vase d'expansion fatigué : c'est le chauffagiste."),
+            ("La pression a baissé après une purge de radiateur ?",
+             "C'est normal, un peu d'eau est sortie pendant la purge. Voir la vidéo purge radiateur."),
+        ),
+        'links': ('purge',),
+    },
+    {
+        'key': 'boudin',
+        'match': ('boudin',),
+        'slug': 'courant-air-sous-porte-boudin',
+        'meta': "Tu sens le froid passer sous ta porte ? Un boudin double isolant à environ 5 € s'installe en 2 minutes, sans visser, et bloque le courant d'air.",
+        'answer': "Le froid qui passe sous une porte vient du jour entre le bas de la porte et le sol. Un boudin double isolant, glissé sous la porte, bloque ce courant d'air en 2 minutes, sans outil et sans visser.",
+        'steps': (
+            "Repérer le jour sous la porte, là où l'air froid passe.",
+            "Glisser le boudin double dessous, un côté dedans, un côté dehors.",
+            "Ouvrir et fermer la porte : le boudin suit le mouvement, rien à visser.",
+            "Vérifier à la main : plus d'air froid qui passe.",
+        ),
+        'faq': (
+            ("Combien coûte un boudin double ?",
+             "Environ 5 € en magasin de bricolage."),
+            ("Faut-il le fixer ?",
+             "Non, il tient sous la porte et suit son ouverture."),
+        ),
+        'links': ('purge', 'pression', 'embouage'),
+    },
+)
+
+
+def enriched_content(video: dict) -> dict | None:
+    title = _plain(video.get('title') or '')
+    for item in ENRICHED_CONTENT:
+        if all(word in title for word in item['match']):
+            return item
+    return None
+
+
+# Maillage « chauffage / ne plus avoir froid » : pages qui se répondent.
+CLUSTER_KEYS = {
+    'chauffe-mal': ('radiateur', 'chauffe mal'),
+    'embouage': ('embouage',),
+    'purge': ('purge', 'radiateur'),
+    'pression': ('pression', 'chaudiere'),
+    'boudin': ('boudin',),
+}
+CLUSTER_ORDER = ('chauffe-mal', 'embouage', 'purge', 'pression', 'boudin')
+
+
+def cluster_key(video: dict) -> str | None:
+    title = _plain(video.get('title') or '')
+    for key in CLUSTER_ORDER:
+        if all(word in title for word in CLUSTER_KEYS[key]):
+            return key
+    return None
+
+
+def cluster_videos(video: dict, catalog: list[dict]) -> list[dict]:
+    """Autres vidéos du dossier chauffage présentes au catalogue."""
+    own = cluster_key(video)
+    if not own:
+        return []
+    by_key = {}
+    for candidate in catalog:
+        key = cluster_key(candidate)
+        if key and key != own and key not in by_key:
+            by_key[key] = candidate
+    return [by_key[key] for key in CLUSTER_ORDER if key in by_key]
