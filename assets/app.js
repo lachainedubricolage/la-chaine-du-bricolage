@@ -40,10 +40,11 @@
   const simple = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const niceDate = value => { const s = String(value || '').slice(0,10).split('-'); return s.length === 3 ? `${s[2]}/${s[1]}/${s[0]}` : ''; };
   const preview = text => { const s = String(text || '').replace(/\s+/g,' ').trim(); return s.length < 112 ? s : s.slice(0, 110).trim() + '…'; };
+  const catSlug = c => simple(c).replace(/&/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const card = v => {
     const url = `${base}videos/${encodeURIComponent(v.id)}/`;
     const duration = v.duration_seconds == null ? '' : `<span class="duration">${Math.floor(v.duration_seconds/60)}:${String(v.duration_seconds%60).padStart(2,'0')}</span>`;
-    return `<article class="video-card"><a href="${esc(url)}" class="thumb-link" aria-label="Voir ${esc(v.seo_title || v.title)}"><img loading="lazy" width="480" height="270" src="${esc(v.thumbnail)}" alt="Miniature : ${esc(v.seo_title || v.title)}"><span class="card-badge">${esc(v.category)}${v.short ? ' · Short' : ''}</span><span class="thumb-play" aria-hidden="true">▶</span>${duration}</a><div class="card-content"><h3><a href="${esc(url)}">${esc(v.seo_title || v.title)}</a></h3><span class="eyebrow">La chaîne du bricolage · ${esc(v.category)}${v.short ? ' · Short' : ''}</span><p>${esc(preview(v.seo_summary || v.description) || 'Retrouvez cette vidéo sur notre chaîne YouTube.')}</p><div class="card-footer"><span>${esc(niceDate(v.published))}</span><a href="${esc(url)}">Voir la vidéo ↗</a></div></div></article>`;
+    return `<article class="video-card" data-cat="${esc(catSlug(v.category))}"><a href="${esc(url)}" class="thumb-link" aria-label="Voir ${esc(v.seo_title || v.title)}"><img loading="lazy" width="480" height="270" src="${esc(v.thumbnail)}" alt="Miniature : ${esc(v.seo_title || v.title)}"><span class="card-badge" data-cat="${esc(catSlug(v.category))}">${esc(v.category)}${v.short ? ' · Short' : ''}</span><span class="thumb-play" aria-hidden="true">▶</span>${duration}</a><div class="card-content"><h3><a href="${esc(url)}">${esc(v.seo_title || v.title)}</a></h3><span class="eyebrow">La chaîne du bricolage · ${esc(v.category)}${v.short ? ' · Short' : ''}</span><p>${esc(preview(v.seo_summary || v.description) || 'Retrouvez cette vidéo sur notre chaîne YouTube.')}</p><div class="card-footer"><span>${esc(niceDate(v.published))}</span><a href="${esc(url)}">Voir la vidéo ↗</a></div></div></article>`;
   };
   const update = () => {
     const q = simple(search.value.trim());

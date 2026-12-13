@@ -113,3 +113,14 @@ Pour enrichir de nouveaux tutoriels avec des questions précises, examiner la vi
 - Pages catalogue, sujets et vidéo : bandeau de titre bleu nuit, lecteur vidéo mis en valeur, article plus lisible (résumé encadré, points, chapitres et questions-réponses en cartes), panneau latéral fixe sur ordinateur.
 - Liens YouTube, Instagram et Facebook dans le pied de page, également déclarés dans les données structurées `sameAs` de l'accueil.
 - Aucun contenu, aucune adresse, aucun titre ni aucune métadonnée SEO n'est modifié : seule la présentation change, plus le badge de catégorie et les liens sociaux. CSS seul, sans dépendance externe ; responsive mobile, contrastes et focus visibles, animations désactivées si `prefers-reduced-motion`.
+
+### V6.1 — couleurs « miniatures » (décembre 2026)
+
+Retour de Luigi sur la V6 : trop bleu/orange, trop fade. La structure V6 est
+conservée, mais la palette devient vive et saturée, inspirée des miniatures
+YouTube de la chaîne : dégradés bleu électrique → orange → rouge sur l'accueil,
+une couleur forte par sujet (chauffage rouge-orange, plomberie cyan, électricité
+jaune, rénovation vert, tests & outillage violet, conseils rose) appliquée aux
+tuiles sujets, badges des cartes, bordures et ombres au survol, en-têtes de
+pages sujets et vidéo. Attribut `data-cat` ajouté aux cartes, tuiles et en-têtes
+pour porter ce code couleur (générateur et recherche du catalogue).

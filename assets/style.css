@@ -428,3 +428,113 @@ h1,h2,h3{line-height:1.14;letter-spacing:-.028em;color:var(--ink)}
   .video-card:hover,.theme-card:hover,.hero-video:hover,.btn:hover,
   .nav-cta:hover,.subscribe-btn:hover{transform:none}
 }
+
+/* ===== V6.1 — Couleurs « miniatures » : vif, saturé, vivant =====
+   Retour de Luigi : la V6 bleu/orange faisait fade. Même structure,
+   énergie des miniatures YouTube : dégradés francs, une couleur forte
+   par sujet, accents partout. CSS seul, aucune dépendance. */
+:root{
+  --canvas:#fff6ec;--blue:#0077e6;--blue-deep:#0b3d91;--sky:#00b4ff;
+  --orange:#ff8a00;--orange-2:#ff5e00;--red:#f40009;
+  --grad-navy:linear-gradient(120deg,#062a6e 0%,#0b4fd8 45%,#7b1fa2 100%);
+  --grad-orange:linear-gradient(100deg,#ffb300,#ff6a00 55%,#f40009);
+  --grad-blue:linear-gradient(100deg,#00b4ff,#0066ff);
+  --rainbow:linear-gradient(90deg,#f40009,#ff8a00,#ffd600,#00c853,#00b4ff,#7b1fa2);
+}
+body{background:linear-gradient(180deg,#fff3e0 0,#fffaf2 320px,#fdf7ee 100%)}
+/* Code couleur par sujet */
+[data-cat="chauffage"]{--cat:#e63b12;--cat-2:#ff8a00;--cat-ink:#fff}
+[data-cat="plomberie"]{--cat:#0077e6;--cat-2:#00c2ff;--cat-ink:#fff}
+[data-cat="electricite"]{--cat:#ffb300;--cat-2:#ffd600;--cat-ink:#3a2a00}
+[data-cat="renovation"]{--cat:#00a651;--cat-2:#69d93c;--cat-ink:#fff}
+[data-cat="tests-outillage"]{--cat:#7b1fa2;--cat-2:#d500f9;--cat-ink:#fff}
+[data-cat="conseils-astuces"]{--cat:#e91e63;--cat-2:#ff6e9a;--cat-ink:#fff}
+/* En-tête : dégradé électrique + liseré arc-en-ciel */
+.site-header{background:linear-gradient(100deg,#041e4d,#0b3d91 45%,#5e17a8);border-bottom:0;box-shadow:0 4px 0 0 transparent}
+.site-header:after{content:"";display:block;height:4px;background:var(--rainbow)}
+.brand-copy em{background:linear-gradient(90deg,#ffb300,#ff5e00,#ff2e63);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-links a:hover{color:#ffd600}
+.header-search{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.14)}
+.nav-cta,.subscribe-btn{background:var(--grad-orange);box-shadow:0 10px 24px rgba(244,0,9,.45);font-weight:950}
+.btn-primary{background:var(--grad-orange);box-shadow:0 14px 30px rgba(255,94,0,.45)}
+.btn-dark{background:linear-gradient(100deg,#0b3d91,#7b1fa2);color:#fff;border:0;box-shadow:0 12px 26px rgba(11,61,145,.35)}
+.btn-outline{border:2px solid #00b4ff;color:#0b3d91;background:rgba(255,255,255,.85)}
+.btn-outline:hover{background:#00b4ff;color:#fff}
+/* Onglets chaîne colorés */
+.channel-tabs a{border:2px solid #ffd9ae;font-weight:900}
+.channel-tabs a:nth-child(2){border-color:#7fd4ff}.channel-tabs a:nth-child(3){border-color:#ff9ec4}
+.channel-tabs a:nth-child(4){border-color:#d3a6f5}.channel-tabs a:nth-child(5){border-color:#8fe3ff}
+.channel-tabs a:nth-child(6){border-color:#ffb59e}
+.channel-tabs a[aria-current="page"]{background:linear-gradient(100deg,#0b3d91,#7b1fa2);border-color:transparent;color:#fff}
+.profile-handle{color:#0077e6;font-weight:900}
+.profile-avatar{box-shadow:0 0 0 4px #ffb300,0 0 0 8px #ff5e00,0 14px 30px rgba(255,94,0,.35)}
+.channel-banner{box-shadow:0 18px 44px rgba(11,61,145,.30)}
+/* Accueil : grand dégradé vif façon miniature */
+.welcome-strip{background:linear-gradient(115deg,#062a6e 0%,#0066ff 38%,#7b1fa2 72%,#e91e63 100%)}
+.welcome-strip:before{background:radial-gradient(circle at 88% 8%,rgba(255,214,0,.55),transparent 34%),radial-gradient(circle at 6% 96%,rgba(0,194,255,.5),transparent 36%),radial-gradient(circle at 62% 108%,rgba(255,106,0,.55),transparent 40%)}
+.welcome-copy h2 em{background:linear-gradient(90deg,#ffd600,#ff8a00,#ff2e63);-webkit-background-clip:text;background-clip:text;color:transparent}
+.label-row{color:#ffd600}
+.featured-play{background:linear-gradient(135deg,#f40009,#ff6a00);box-shadow:0 16px 36px rgba(244,0,9,.55);border:3px solid #fff}
+.hero-video{box-shadow:0 26px 56px rgba(6,42,110,.45)}
+.feature-caption small{color:#e63b12}
+/* Titres de sections : barre arc-en-ciel + mot en dégradé */
+.overline{color:#e63b12}
+.section-heading .overline:before{width:38px;height:5px;background:var(--rainbow)}
+.section-heading h2 em,.closing h2 em,.mission h2 em,.catalog-head h1 em{background:linear-gradient(90deg,#f40009,#ff8a00,#7b1fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.text-link{color:#7b1fa2;font-weight:950}
+/* Tuiles sujets : pleines couleurs */
+.theme-card{border:0;color:#fff;background:linear-gradient(135deg,var(--cat,#0b3d91),var(--cat-2,#00b4ff));box-shadow:0 14px 30px rgba(11,61,145,.22)}
+.theme-card strong{color:var(--cat-ink,#fff);font-size:17px}
+.theme-card:after{color:var(--cat-ink,#fff);opacity:.9}
+.theme-card:hover{box-shadow:0 22px 42px rgba(11,61,145,.32);filter:saturate(1.15) brightness(1.05)}
+.theme-glyph{background:rgba(255,255,255,.22)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)!important;color:#fff;font-size:24px}
+.theme-card[data-cat="electricite"] .theme-glyph{color:#3a2a00;background:rgba(255,255,255,.45)!important}
+.guide-feature{background:linear-gradient(100deg,#e0f5ff,#fff3d6);border:2px solid #00b4ff}
+.guide-feature a{color:#0b3d91}
+/* Cartes vidéo : bordure, badge et ombre aux couleurs du sujet */
+.video-card{border:2px solid #ffe1c2;border-top:6px solid var(--cat,#ff8a00)}
+.video-card:hover{border-color:var(--cat,#ff8a00);box-shadow:0 24px 48px color-mix(in srgb,var(--cat,#ff8a00) 38%,transparent)}
+.card-badge{background:linear-gradient(100deg,var(--cat,#0b3d91),var(--cat-2,#00b4ff));color:var(--cat-ink,#fff);font-weight:950;box-shadow:0 8px 18px rgba(0,0,0,.30);border:2px solid rgba(255,255,255,.85)}
+.thumb-play{background:linear-gradient(135deg,#f40009,#ff6a00);border:3px solid #fff;box-shadow:0 14px 30px rgba(244,0,9,.5)}
+.video-card .eyebrow{color:var(--cat,#0077e6)}
+.video-card h3 a:hover{color:var(--cat,#e63b12)}
+.card-footer a{color:var(--cat,#e63b12);font-weight:950}
+.duration{background:#f40009;color:#fff;font-weight:900}
+/* Mission / clôture */
+.mission{background:linear-gradient(115deg,#e3f2ff,#fff0d6 55%,#ffe3ef)}
+.mission-graphic{background:linear-gradient(140deg,#062a6e,#0066ff 45%,#7b1fa2 80%,#e91e63)}
+.mission-graphic span:nth-child(2){color:#4dd8ff}
+.mission-graphic span:nth-child(3){background:linear-gradient(90deg,#ffd600,#ff6a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.newsletter-like{background:linear-gradient(115deg,#fff3d6,#ffe3ef 60%,#e3f2ff)}
+/* En-têtes catalogue / sujet / vidéo aux couleurs du sujet */
+.catalog-head,.detail-head{background:linear-gradient(115deg,#062a6e,#0066ff 55%,#7b1fa2)}
+.catalog-head[data-cat],.detail-head[data-cat]{background:linear-gradient(115deg,#062a6e,var(--cat) 62%,var(--cat-2))}
+.catalog-head .overline,.detail-head .overline{color:#ffd600}
+.detail-head nav a,.catalog-head nav a{color:#ffd600}
+.filters{border:2px solid #ffd9ae;box-shadow:0 14px 34px rgba(255,138,0,.16)}
+.filter-row select{border:2px solid #bfe6ff;font-weight:800}
+.search-wrap{border:2px solid #ffb59e}
+/* Page vidéo : accents colorés */
+.player{box-shadow:0 26px 56px rgba(11,61,145,.38);border:4px solid #fff;outline:3px solid var(--cat,#ff8a00)}
+.seo-summary{background:linear-gradient(100deg,#fff3d6,#ffe9f2);border-left:6px solid #ff6a00}
+.documented-points,.documented-chapters,.search-questions,.video-chapters{border:2px solid #ffe1c2}
+.documented-points h2,.documented-chapters h2,.search-questions h2{color:#0b3d91}
+.documented-points li::marker{color:#f40009;font-weight:950}
+.search-questions summary{font-weight:900;color:#7b1fa2}
+.video-tags a,.topic-tag{font-weight:900;border:2px solid #bfe6ff;background:#eaf7ff;color:#0b3d91}
+.video-tags a:nth-child(3n){border-color:#ffc4d6;background:#fff0f5;color:#c2185b}
+.video-tags a:nth-child(3n+1){border-color:#ffe0a3;background:#fff8e1;color:#9a5b00}
+.video-tags a:nth-child(3n+2){border-color:#b9f0c9;background:#eafff1;color:#0b6e3f}
+.side-panel{background:linear-gradient(160deg,#062a6e,#7b1fa2 75%,#e91e63);color:#fff}
+.side-panel .overline{color:#ffd600}
+.side-panel a{color:#ffd600;font-weight:950}
+.seo-topic-ref a{color:#7b1fa2;font-weight:950}
+/* Pied de page : dégradé + liseré arc-en-ciel + pastilles sociales colorées */
+.footer{background:linear-gradient(115deg,#041e4d,#0b3d91 55%,#4a0e7a);border-top:0;position:relative}
+.footer:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--rainbow)}
+.footer-label{color:#ffd600}
+.social-links a{font-weight:950;color:#fff!important;border:0}
+.social-links a[href*="youtube"]{background:linear-gradient(100deg,#f40009,#ff6a00)}
+.social-links a[href*="instagram"]{background:linear-gradient(100deg,#7b1fa2,#e91e63,#ff8a00)}
+.social-links a[href*="facebook"]{background:linear-gradient(100deg,#0066ff,#00b4ff)}
+:focus-visible{outline:3px solid #ff8a00;outline-offset:2px}
