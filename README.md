@@ -154,3 +154,5 @@ pour porter ce code couleur (générateur et recherche du catalogue).
   Bing Webmaster Tools pour accélérer la prise en compte des nouvelles URL.
 
 <!-- Relance de la régénération du site le 13 décembre 2026 au soir, après les échecs de publication SEO V7 (tests, vérification Cloudflare, puis déploiement Pages). -->
+
+<!-- Relance de la synchronisation YouTube le 16 décembre 2026 au matin : les vidéos publiées le 15 décembre n'étaient pas encore récupérées, le dernier run planifié réussi datant du 15 décembre à 14h04. -->
